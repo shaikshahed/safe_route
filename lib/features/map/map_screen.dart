@@ -287,20 +287,29 @@ class _MapScreenState extends State<MapScreen> {
                 FloatingActionButton(
                   backgroundColor: Colors.red,
                   heroTag: "sos_btn",
-                 onPressed: () async {
+                  onPressed: () async {
                     if (_currentLatLng == null) return;
 
-                    // 1️⃣ Start live tracking
+                    // // 1️⃣ Start live tracking
+                    // final trackingId =
+                    //     await _liveTrackingService.startTracking();
+
+                    // // 2️⃣ Create tracking link
+                    // final trackingLink = "saferoute://track/$trackingId";
+
+                    // // 3️⃣ Send SMS with link
+                    // await _sosService.sendTrackingLink(
+                    //   "+918260073454", // change number later
+                    //   trackingLink,
+                    // );
                     final trackingId =
                         await _liveTrackingService.startTracking();
 
-                    // 2️⃣ Create tracking link
                     final trackingLink =
-                        "https://saferoute.app/track/$trackingId";
+                        "https://shaikshahed.github.io/?id=$trackingId";
 
-                    // 3️⃣ Send SMS with link
                     await _sosService.sendTrackingLink(
-                      "+919100200708", // change number later
+                      "+918260073454",
                       trackingLink,
                     );
 

@@ -36,6 +36,16 @@
     <category android:name="android.intent.category.DEFAULT"/>
     <category android:name="android.intent.category.BROWSABLE"/>
 
+
+    <data
+        android:scheme="https"
+        android:host="shaikshahed.github.io"
+        android:pathPrefix="/track" />
+
+     <data
+        android:scheme="saferoute"
+        android:host="track"/>
+
     <data
         android:scheme="https"
         android:host="saferoute.app"

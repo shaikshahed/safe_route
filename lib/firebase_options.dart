@@ -68,7 +68,7 @@ class DefaultFirebaseOptions {
     storageBucket: 'safe-route-project.firebasestorage.app',
     iosBundleId: 'com.example.safeRoute',
     // databaseURL:
-        // 'https://safe-route-project-default-rtdb.asia-southeast1.firebasedatabase.app',
+    // 'https://safe-route-project-default-rtdb.asia-southeast1.firebasedatabase.app',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
