@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:safe_route/features/sos/live_tracking_service.dart';
 import 'package:safe_route/features/sos/sos_service.dart';
+import 'package:safe_route/features/sos/tracking_screen.dart';
 import '../safety/safety_service.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
@@ -22,6 +24,7 @@ class _MapScreenState extends State<MapScreen> {
   late SafetyService _safetyService;
   int? _selectedSafetyScore;
   late SosService _sosService;
+  final LiveTrackingService _liveTrackingService = LiveTrackingService();
   bool _isCalculating = false;
   int _policeCount = 0;
   int _hospitalCount = 0;
@@ -44,7 +47,8 @@ class _MapScreenState extends State<MapScreen> {
         DirectionsService("AIzaSyAj2ESkcXJvAAYhuy-_f1koygR_4iKEGNI");
 
     _safetyService = SafetyService("AIzaSyAj2ESkcXJvAAYhuy-_f1koygR_4iKEGNI");
-      _sosService = SosService(); // 👈 ADD THIS LINE
+    _sosService = SosService(); // 👈 ADD THIS LINE
+    // _liveTrackingService.startTracking();
     _loadCurrentLocation();
   }
 
@@ -234,20 +238,89 @@ class _MapScreenState extends State<MapScreen> {
             right: 16,
             child: _buildSearchBar(),
           ),
+          // Positioned(
+          //   bottom: 30,
+          //   right: 20,
+          //   child: FloatingActionButton(
+          //     backgroundColor: Colors.red,
+          //     onPressed: () async {
+          //       final trackingId = await _liveTrackingService.startTracking();
+
+          //       final trackingLink = "https://yourapp.com/track/$trackingId";
+
+          //       await _sosService.triggerEmergency(
+          //         "+919100200708",
+          //         _currentLatLng!,
+          //       );
+
+          //       ScaffoldMessenger.of(context).showSnackBar(
+          //         const SnackBar(
+          //           content: Text("Live tracking started!"),
+          //         ),
+          //       );
+          //     },
+          //     child: const Icon(Icons.sos),
+          //   ),
+          // ),
           Positioned(
             bottom: 30,
             right: 20,
-            child: FloatingActionButton(
-              backgroundColor: Colors.red,
-             onPressed: () async {
-                if (_currentLatLng == null) return;
+            child: Column(
+              children: [
+                FloatingActionButton(
+                  backgroundColor: Colors.blue,
+                  heroTag: "track_btn",
+                  onPressed: () async {
+                    final trackingId =
+                        await _liveTrackingService.startTracking();
 
-                await _sosService.triggerEmergency(
-                  "+918260073454",
-                  _currentLatLng!,
-                );
-              },
-              child: const Icon(Icons.sos),
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => TrackingScreen(trackingId: trackingId),
+                      ),
+                    );
+                  },
+                  child: const Icon(Icons.visibility),
+                ),
+                const SizedBox(height: 12),
+                FloatingActionButton(
+                  backgroundColor: Colors.red,
+                  heroTag: "sos_btn",
+                 onPressed: () async {
+                    if (_currentLatLng == null) return;
+
+                    // 1️⃣ Start live tracking
+                    final trackingId =
+                        await _liveTrackingService.startTracking();
+
+                    // 2️⃣ Create tracking link
+                    final trackingLink =
+                        "https://saferoute.app/track/$trackingId";
+
+                    // 3️⃣ Send SMS with link
+                    await _sosService.sendTrackingLink(
+                      "+919100200708", // change number later
+                      trackingLink,
+                    );
+
+                    // 4️⃣ Optional: open tracking screen for sender
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => TrackingScreen(trackingId: trackingId),
+                      ),
+                    );
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text("🚨 SOS Sent with Live Tracking"),
+                      ),
+                    );
+                  },
+                  child: const Icon(Icons.sos),
+                ),
+              ],
             ),
           ),
           if (_isCalculating)

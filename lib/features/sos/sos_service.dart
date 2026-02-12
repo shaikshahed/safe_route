@@ -21,4 +21,21 @@ class SosService {
 
     await launchUrl(smsUri);
   }
+
+ Future<void> sendTrackingLink(
+    String phoneNumber,
+    String trackingLink,
+  ) async {
+    final message = "🚨 EMERGENCY!\n\nTrack me live here:\n$trackingLink";
+
+    final Uri smsUri = Uri(
+      scheme: 'sms',
+      path: phoneNumber,
+      queryParameters: {
+        'body': message,
+      },
+    );
+
+    await launchUrl(smsUri);
+  }
 }
