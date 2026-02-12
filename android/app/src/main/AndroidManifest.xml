@@ -4,7 +4,8 @@
     <application
         android:label="safe_route"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:usesCleartextTraffic="true">
         <meta-data
     android:name="com.google.android.geo.API_KEY"
     android:value="AIzaSyAj2ESkcXJvAAYhuy-_f1koygR_4iKEGNI"/>
