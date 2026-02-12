@@ -36,6 +36,8 @@ dependencies:
   geocoding: ^4.0.0
   telephony_sms: ^0.0.4
   url_launcher: ^6.3.2
+  firebase_database: ^10.5.7
+  shared_preferences: ^2.5.3
 
 dev_dependencies:
   flutter_test:

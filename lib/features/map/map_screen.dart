@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:safe_route/features/sos/sos_service.dart';
+import 'package:safe_route/services/police_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../safety/safety_service.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
@@ -20,6 +23,7 @@ class _MapScreenState extends State<MapScreen> {
   final LocationService _locationService = LocationService();
   late DirectionsService _directionsService;
   late SafetyService _safetyService;
+  final PoliceService _policeService = PoliceService();
   int? _selectedSafetyScore;
   late SosService _sosService;
   bool _isCalculating = false;
@@ -44,7 +48,7 @@ class _MapScreenState extends State<MapScreen> {
         DirectionsService("AIzaSyAj2ESkcXJvAAYhuy-_f1koygR_4iKEGNI");
 
     _safetyService = SafetyService("AIzaSyAj2ESkcXJvAAYhuy-_f1koygR_4iKEGNI");
-      _sosService = SosService(); // 👈 ADD THIS LINE
+    _sosService = SosService(); // 👈 ADD THIS LINE
     _loadCurrentLocation();
   }
 
@@ -236,10 +240,40 @@ class _MapScreenState extends State<MapScreen> {
           ),
           Positioned(
             bottom: 30,
+            left: 20,
+            child: FloatingActionButton(
+              backgroundColor: Colors.blue,
+             onPressed: () async {
+                if (_currentLatLng == null) return;
+
+                final policePhone =
+                    await _policeService.getNearestPolicePhone(_currentLatLng!);
+
+                if (policePhone != null) {
+                  _openDialer(policePhone);
+                } else {
+                  final prefs = await SharedPreferences.getInstance();
+                  final savedNumber = prefs.getString("emergency_number");
+
+                  if (savedNumber != null) {
+                    _openDialer(savedNumber);
+                  } else {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text("No emergency contact saved")),
+                    );
+                  }
+                }
+              },
+              child: const Icon(Icons.call),
+            ),
+          ),
+          Positioned(
+            bottom: 30,
             right: 20,
             child: FloatingActionButton(
               backgroundColor: Colors.red,
-             onPressed: () async {
+              onPressed: () async {
                 if (_currentLatLng == null) return;
 
                 await _sosService.triggerEmergency(
@@ -303,5 +337,18 @@ class _MapScreenState extends State<MapScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _openDialer(String number) async {
+    final Uri phoneUri = Uri(scheme: 'tel', path: number);
+
+    if (await canLaunchUrl(phoneUri)) {
+      await launchUrl(
+        phoneUri,
+        mode: LaunchMode.externalApplication,
+      );
+    } else {
+      throw 'Could not open dialer';
+    }
   }
 }
