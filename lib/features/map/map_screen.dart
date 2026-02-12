@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:safe_route/features/sos/sos_service.dart';
 import '../safety/safety_service.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:geocoding/geocoding.dart';
@@ -20,6 +21,7 @@ class _MapScreenState extends State<MapScreen> {
   late DirectionsService _directionsService;
   late SafetyService _safetyService;
   int? _selectedSafetyScore;
+  late SosService _sosService;
   bool _isCalculating = false;
   int _policeCount = 0;
   int _hospitalCount = 0;
@@ -42,6 +44,7 @@ class _MapScreenState extends State<MapScreen> {
         DirectionsService("AIzaSyAj2ESkcXJvAAYhuy-_f1koygR_4iKEGNI");
 
     _safetyService = SafetyService("AIzaSyAj2ESkcXJvAAYhuy-_f1koygR_4iKEGNI");
+      _sosService = SosService(); // 👈 ADD THIS LINE
     _loadCurrentLocation();
   }
 
@@ -236,7 +239,14 @@ class _MapScreenState extends State<MapScreen> {
             right: 20,
             child: FloatingActionButton(
               backgroundColor: Colors.red,
-              onPressed: () {},
+             onPressed: () async {
+                if (_currentLatLng == null) return;
+
+                await _sosService.triggerEmergency(
+                  "+918260073454",
+                  _currentLatLng!,
+                );
+              },
               child: const Icon(Icons.sos),
             ),
           ),
