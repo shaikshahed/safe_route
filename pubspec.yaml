@@ -48,3 +48,5 @@ dev_dependencies:
   json_serializable: ^6.7.1
 
   flutter_lints: ^3.0.1
+flutter:
+  uses-material-design: true
